@@ -16,7 +16,7 @@ namespace Calendar_TeamProject.Classes
             using (MySqlConnection con = new MySqlConnection(Calendar.ConnectionString))
             {
                 con.Open();
-                MySqlCommand cmd = new MySqlCommand("SELECT user_id, name, email, role FROM users WHERE username = @user AND password_hash = SHA2(@pass, 256)", con);
+                MySqlCommand cmd = new MySqlCommand("SELECT user_id, name, email, role FROM ELI_EAIN_users WHERE username = @user AND password_hash = SHA2(@pass, 256)", con);
                 cmd.Parameters.AddWithValue("@user", username);
                 cmd.Parameters.AddWithValue("@pass", password);
                 using (MySqlDataReader reader = cmd.ExecuteReader())

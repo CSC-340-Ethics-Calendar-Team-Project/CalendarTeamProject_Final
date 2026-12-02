@@ -27,7 +27,7 @@ namespace Calendar_TeamProject.Classes
             using (MySqlConnection con = new MySqlConnection(Calendar.ConnectionString))
             {
                 con.Open();
-                MySqlCommand cmd = new MySqlCommand("SELECT department FROM users WHERE user_id = @id", con);
+                MySqlCommand cmd = new MySqlCommand("SELECT department FROM ELI_EAIN_users WHERE user_id = @id", con);
                 cmd.Parameters.AddWithValue("@id", userID);
                 object value = cmd.ExecuteScalar();
                 department = (value == null || value == DBNull.Value) ? "" : (string)value;

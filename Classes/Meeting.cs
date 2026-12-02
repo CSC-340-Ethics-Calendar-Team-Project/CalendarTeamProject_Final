@@ -34,7 +34,7 @@ namespace Calendar_TeamProject.Classes
         // saves the meeting and its participants, called by Calendar.addEvent after the event row exists
         public void saveMeetingRows(MySqlConnection con, MySqlTransaction tx)
         {
-            MySqlCommand cmd = new MySqlCommand("INSERT INTO meetings (event_id, creator_manager_id, duration) VALUES (@id, @creator, @duration)", con, tx);
+            MySqlCommand cmd = new MySqlCommand("INSERT INTO ELI_EAIN_meetings (event_id, creator_manager_id, duration) VALUES (@id, @creator, @duration)", con, tx);
             cmd.Parameters.AddWithValue("@id", eventID);
             cmd.Parameters.AddWithValue("@creator", creatorManagerID);
             cmd.Parameters.AddWithValue("@duration", duration);
@@ -43,7 +43,7 @@ namespace Calendar_TeamProject.Classes
             // adding a row for each participant publishes the meeting to their calendar
             foreach (int participantID in participantIDs)
             {
-                MySqlCommand add = new MySqlCommand("INSERT INTO meeting_participants (meeting_id, user_id) VALUES (@meeting, @user)", con, tx);
+                MySqlCommand add = new MySqlCommand("INSERT INTO ELI_EAIN_meeting_participants (meeting_id, user_id) VALUES (@meeting, @user)", con, tx);
                 add.Parameters.AddWithValue("@meeting", eventID);
                 add.Parameters.AddWithValue("@user", participantID);
                 add.ExecuteNonQuery();
@@ -57,7 +57,7 @@ namespace Calendar_TeamProject.Classes
             using (MySqlConnection con = new MySqlConnection(Calendar.ConnectionString))
             {
                 con.Open();
-                MySqlCommand cmd = new MySqlCommand("SELECT u.email FROM meeting_participants mp JOIN users u ON u.user_id = mp.user_id WHERE mp.meeting_id = @id", con);
+                MySqlCommand cmd = new MySqlCommand("SELECT u.email FROM ELI_EAIN_meeting_participants mp JOIN ELI_EAIN_users u ON u.user_id = mp.user_id WHERE mp.meeting_id = @id", con);
                 cmd.Parameters.AddWithValue("@id", eventID);
                 using (MySqlDataReader reader = cmd.ExecuteReader())
                 {
@@ -89,7 +89,7 @@ namespace Calendar_TeamProject.Classes
             using (MySqlConnection con = new MySqlConnection(Calendar.ConnectionString))
             {
                 con.Open();
-                MySqlCommand cmd = new MySqlCommand("DELETE FROM events WHERE event_id = @id", con);
+                MySqlCommand cmd = new MySqlCommand("DELETE FROM ELI_EAIN_events WHERE event_id = @id", con);
                 cmd.Parameters.AddWithValue("@id", eventID);
                 deleted = cmd.ExecuteNonQuery() == 1;
             }

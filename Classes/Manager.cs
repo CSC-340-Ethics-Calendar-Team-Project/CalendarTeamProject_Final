@@ -17,7 +17,7 @@ namespace Calendar_TeamProject.Classes
             using (MySqlConnection con = new MySqlConnection(Calendar.ConnectionString))
             {
                 con.Open();
-                MySqlCommand cmd = new MySqlCommand("SELECT managed_team_id FROM users WHERE user_id = @id", con);
+                MySqlCommand cmd = new MySqlCommand("SELECT managed_team_id FROM ELI_EAIN_users WHERE user_id = @id", con);
                 cmd.Parameters.AddWithValue("@id", userID);
                 object value = cmd.ExecuteScalar();
                 managedTeamID = (value == null || value == DBNull.Value) ? 0 : Convert.ToInt32(value);
@@ -33,7 +33,7 @@ namespace Calendar_TeamProject.Classes
             using (MySqlConnection con = new MySqlConnection(Calendar.ConnectionString))
             {
                 con.Open();
-                MySqlCommand cmd = new MySqlCommand("SELECT user_id, name FROM users WHERE user_id <> @me AND department = @department ORDER BY name", con);
+                MySqlCommand cmd = new MySqlCommand("SELECT user_id, name FROM ELI_EAIN_users WHERE user_id <> @me AND department = @department ORDER BY name", con);
                 cmd.Parameters.AddWithValue("@me", userID);
                 cmd.Parameters.AddWithValue("@department", department);
                 using (MySqlDataReader reader = cmd.ExecuteReader())
@@ -112,7 +112,7 @@ namespace Calendar_TeamProject.Classes
 
                 cmd.Parameters.AddWithValue("@department", department);
                 cmd.Parameters.AddWithValue("@me", userID);
-                cmd.CommandText = "SELECT COUNT(*) FROM users WHERE department = @department AND user_id <> @me AND user_id IN ("
+                cmd.CommandText = "SELECT COUNT(*) FROM ELI_EAIN_users WHERE department = @department AND user_id <> @me AND user_id IN ("
                     + string.Join(", ", parameterNames) + ")";
 
                 return Convert.ToInt32(cmd.ExecuteScalar()) == participantIDs.Count;

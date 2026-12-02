@@ -27,8 +27,8 @@ namespace Calendar_TeamProject.Classes
         // every search for a user's events starts with this: their own events plus the meetings they attend
         private const string selectEvents = "SELECT e.event_id, e.title, e.event_date, e.start_time, e.end_time, e.description, "
             + "m.event_id AS meeting_id, m.creator_manager_id, m.duration "
-            + "FROM events e LEFT JOIN meetings m ON m.event_id = e.event_id "
-            + "WHERE (e.calendar_id = @cal OR e.event_id IN (SELECT meeting_id FROM meeting_participants WHERE user_id = @uid)) ";
+            + "FROM ELI_EAIN_events e LEFT JOIN ELI_EAIN_meetings m ON m.event_id = e.event_id "
+            + "WHERE (e.calendar_id = @cal OR e.event_id IN (SELECT meeting_id FROM ELI_EAIN_meeting_participants WHERE user_id = @uid)) ";
 
         public int calendarID { get; private set; }
         public int ownerID { get; private set; }
@@ -41,7 +41,7 @@ namespace Calendar_TeamProject.Classes
             using (MySqlConnection con = new MySqlConnection(ConnectionString))
             {
                 con.Open();
-                MySqlCommand cmd = new MySqlCommand("SELECT calendar_id, last_updated FROM calendars WHERE owner_id = @owner", con);
+                MySqlCommand cmd = new MySqlCommand("SELECT calendar_id, last_updated FROM ELI_EAIN_calendars WHERE owner_id = @owner", con);
                 cmd.Parameters.AddWithValue("@owner", ownerID);
                 using (MySqlDataReader reader = cmd.ExecuteReader())
                 {
@@ -62,7 +62,7 @@ namespace Calendar_TeamProject.Classes
                 con.Open();
                 using (MySqlTransaction tx = con.BeginTransaction())
                 {
-                    MySqlCommand cmd = new MySqlCommand("INSERT INTO events (calendar_id, title, event_date, start_time, end_time, description) VALUES (@cal, @title, @date, @start, @end, @desc)", con, tx);
+                    MySqlCommand cmd = new MySqlCommand("INSERT INTO ELI_EAIN_events (calendar_id, title, event_date, start_time, end_time, description) VALUES (@cal, @title, @date, @start, @end, @desc)", con, tx);
                     cmd.Parameters.AddWithValue("@cal", calendarID);
                     cmd.Parameters.AddWithValue("@title", e.title);
                     cmd.Parameters.AddWithValue("@date", e.date.Date);
@@ -90,7 +90,7 @@ namespace Calendar_TeamProject.Classes
             using (MySqlConnection con = new MySqlConnection(ConnectionString))
             {
                 con.Open();
-                MySqlCommand cmd = new MySqlCommand("UPDATE events SET title = @title, event_date = @date, start_time = @start, end_time = @end, description = @desc WHERE event_id = @id AND calendar_id = @cal", con);
+                MySqlCommand cmd = new MySqlCommand("UPDATE ELI_EAIN_events SET title = @title, event_date = @date, start_time = @start, end_time = @end, description = @desc WHERE event_id = @id AND calendar_id = @cal", con);
                 cmd.Parameters.AddWithValue("@title", e.title);
                 cmd.Parameters.AddWithValue("@date", e.date.Date);
                 cmd.Parameters.AddWithValue("@start", e.startTime);
@@ -113,7 +113,7 @@ namespace Calendar_TeamProject.Classes
             using (MySqlConnection con = new MySqlConnection(ConnectionString))
             {
                 con.Open();
-                MySqlCommand cmd = new MySqlCommand("DELETE FROM events WHERE event_id = @id AND calendar_id = @cal AND event_id NOT IN (SELECT event_id FROM meetings)", con);
+                MySqlCommand cmd = new MySqlCommand("DELETE FROM ELI_EAIN_events WHERE event_id = @id AND calendar_id = @cal AND event_id NOT IN (SELECT event_id FROM ELI_EAIN_meetings)", con);
                 cmd.Parameters.AddWithValue("@id", eventID);
                 cmd.Parameters.AddWithValue("@cal", calendarID);
                 bool removed = cmd.ExecuteNonQuery() == 1;
@@ -132,8 +132,8 @@ namespace Calendar_TeamProject.Classes
             using (MySqlConnection con = new MySqlConnection(ConnectionString))
             {
                 con.Open();
-                MySqlCommand cmd = new MySqlCommand("SELECT COUNT(*) FROM events e WHERE e.event_date = @date AND e.start_time < @end AND e.end_time > @start AND e.event_id <> @exclude "
-                    + "AND (e.calendar_id = @cal OR e.event_id IN (SELECT meeting_id FROM meeting_participants WHERE user_id = @uid))", con);
+                MySqlCommand cmd = new MySqlCommand("SELECT COUNT(*) FROM ELI_EAIN_events e WHERE e.event_date = @date AND e.start_time < @end AND e.end_time > @start AND e.event_id <> @exclude "
+                    + "AND (e.calendar_id = @cal OR e.event_id IN (SELECT meeting_id FROM ELI_EAIN_meeting_participants WHERE user_id = @uid))", con);
                 cmd.Parameters.AddWithValue("@date", date.Date);
                 cmd.Parameters.AddWithValue("@start", startTime);
                 cmd.Parameters.AddWithValue("@end", endTime);
@@ -236,7 +236,7 @@ namespace Calendar_TeamProject.Classes
         // records the time of the last change to this calendar
         private void touch(MySqlConnection con, MySqlTransaction tx)
         {
-            MySqlCommand cmd = new MySqlCommand("UPDATE calendars SET last_updated = NOW() WHERE calendar_id = @cal", con, tx);
+            MySqlCommand cmd = new MySqlCommand("UPDATE ELI_EAIN_calendars SET last_updated = NOW() WHERE calendar_id = @cal", con, tx);
             cmd.Parameters.AddWithValue("@cal", calendarID);
             cmd.ExecuteNonQuery();
             lastUpdated = DateTime.Now;
