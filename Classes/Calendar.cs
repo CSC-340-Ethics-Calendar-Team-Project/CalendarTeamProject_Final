@@ -6,9 +6,23 @@ namespace Calendar_TeamProject.Classes
 {
     public class Calendar
     {
-        // XAMPP defaults: MariaDB on this computer, user root with no password, database calendar_db
-        // (for the school server use: server=csitmariadb.eku.edu;port=3306;database=YOUR_DATABASE;uid=YOUR_USERNAME;pwd=YOUR_PASSWORD;)
-        public static string ConnectionString = "server=localhost;port=3306;database=calendar_db;uid=root;pwd=;SslMode=none;";
+        // Connection settings
+        private const string Server = "csitmariadb.eku.edu";
+        private const uint Port = 3306;
+        private const string Database = "YOUR_DATABASE_NAME";
+        private const string User = "YOUR_OWN_USERNAME";
+        private const string Password = "YOUR_OWN_PASSWORD";
+
+        // Built once, reused for every connection.
+        public static readonly string ConnectionString = new MySqlConnectionStringBuilder
+        {
+            Server = Server,
+            Port = Port,
+            Database = Database,
+            UserID = User,
+            Password = Password,
+            ConnectionTimeout = 10
+        }.ConnectionString;
 
         // every search for a user's events starts with this: their own events plus the meetings they attend
         private const string selectEvents = "SELECT e.event_id, e.title, e.event_date, e.start_time, e.end_time, e.description, "
